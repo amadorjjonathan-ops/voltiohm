@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "version": 2026121102,
+  // Offsets are into the report as Windows returns it: byte 0 is always the report id (00 when the device
+  // doesn't number its reports). Protocol facts below come from community documentation (HeadsetControl,
+  // rivalcfg, the Linux kernel's hid-corsair-void) and are reimplemented here as data, not copied code.
+  // Entries marked "untested" haven't been checked on hardware by us yet.
+  "devices": [
+    // ───────── SteelSeries headsets (untested) ─────────
+    {
+      "id": "steelseries-arctis-1-wireless",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1038:12B3", "1038:12B6", "1038:12D7", "1038:12D5"], "interface": 3, "usagePage": "FF43", "usage": "0202" },
+      "battery": { "type": "output-input", "request": "06 12", "percent": { "offset": 3 }, "offline": { "offset": 2, "values": [1] } }
+    },
+    {
+      "id": "steelseries-arctis-7-pro",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1038:1260", "1038:12AD", "1038:1252", "1038:1280"], "interface": 5, "usagePage": "FF43", "usage": "0202" },
+      "battery": { "type": "output-input", "request": "06 18", "percent": { "offset": 2 } }
+    },
+    {
+      // Arctis 7+: level in 5 steps (0–4).
+      "id": "steelseries-arctis-7-plus",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1038:220E", "1038:2212", "1038:2216", "1038:2236"], "interface": 3, "usagePage": "FFC0", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "00 B0", "reply": { "prefix": "B0", "prefixAt": 1 },
+        "percent": { "offset": 3, "range": [0, 4], "approximate": true },
+        "offline": { "offset": 2, "values": [1] }, "charging": { "offset": 4, "charging": [1] } }
+    },
+    {
+      // Nova Pro Wireless base station: level in 9 steps (0–8).
+      "id": "steelseries-arctis-nova-pro-wireless",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "base station",
+      "match": { "ids": ["1038:12E0", "1038:12E5"], "interface": 4 },
+      "battery": { "type": "output-input", "request": "06 B0",
+        "percent": { "offset": 6, "range": [0, 8], "approximate": true },
+        "offline": { "offset": 15, "values": [1] }, "charging": { "offset": 15, "charging": [2] } }
+    },
+    {
+      "id": "steelseries-arctis-nova-pro-omni",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "base station",
+      "match": { "ids": ["1038:2290"], "interface": 3, "usagePage": "FFC0", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "01 B0", "reply": { "prefix": "01 B0" },
+        "percent": { "offset": 6 }, "offline": { "offset": 15, "values": [1] }, "charging": { "offset": 15, "charging": [2] } }
+    },
+    {
+      "id": "steelseries-arctis-nova-3p-5",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1038:2269", "1038:226D", "1038:2232", "1038:2253"], "interface": 3, "usagePage": "FFC0", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "00 B0", "reply": { "prefix": "B0", "prefixAt": 1 },
+        "percent": { "offset": 4 }, "offline": { "offset": 2, "values": [2] }, "charging": { "offset": 5, "charging": [1] } }
+    },
+    {
+      // Nova 7 / 7P first models: level in 5 steps (0–4).
+      "id": "steelseries-arctis-nova-7-steps",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1038:2202", "1038:2206", "1038:223A", "1038:227A", "1038:22A4", "1038:220A"], "interface": 3, "usagePage": "FFC0", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "00 B0", "reply": { "prefix": "B0", "prefixAt": 1 },
+        "percent": { "offset": 3, "range": [0, 4], "approximate": true },
+        "offline": { "offset": 4, "values": [0] }, "charging": { "offset": 4, "charging": [1, 2] } }
+    },
+    {
+      // Nova 7 / 7X / 7P later models and Gen 2: level in percent.
+      "id": "steelseries-arctis-nova-7",
+      "brand": "SteelSeries", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1038:22A1", "1038:227E", "1038:2258", "1038:229E", "1038:22AD", "1038:22A9", "1038:22A5", "1038:22A7", "1038:2298"], "interface": 3, "usagePage": "FFC0", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "00 B0", "reply": { "prefix": "B0", "prefixAt": 1 },
+        "percent": { "offset": 3 }, "offline": { "offset": 4, "values": [0] }, "charging": { "offset": 4, "charging": [1, 2] } }
+    },
+    // ───────── SteelSeries mice (untested) ─────────
+    {
+      // Aerox 3/5/9 and Prime wireless, on the cable: level = (raw − 1) × 5, bit 7 = charging.
+      "id": "steelseries-mouse-wired",
+      "brand": "SteelSeries", "kind": "Mouse", "connection": "USB",
+      "match": { "ids": ["1038:183A", "1038:187A", "1038:1854", "1038:185E", "1038:1862", "1038:185A", "1038:1876", "1038:1842", "1038:184A"], "interface": 3 },
+      "battery": { "type": "output-input", "request": "00 92", "timeoutMs": 500,
+        "percent": { "offset": 2, "mask": "7F", "range": [1, 21], "offline": [0] },
+        "charging": { "offset": 2, "mask": "80", "shift": 7, "charging": [1] } }
+    },
+    {
+      "id": "steelseries-mouse-wireless",
+      "brand": "SteelSeries", "kind": "Mouse", "connection": "2.4G receiver",
+      "match": { "ids": ["1038:1838", "1038:1878", "1038:1852", "1038:185C", "1038:1860", "1038:1858", "1038:1874", "1038:1840", "1038:1848"], "interface": 3 },
+      "battery": { "type": "output-input", "request": "00 D2", "timeoutMs": 500,
+        "percent": { "offset": 2, "mask": "7F", "range": [1, 21], "offline": [0] },
+        "charging": { "offset": 2, "mask": "80", "shift": 7, "charging": [1] } }
+    },
+    {
+      "id": "steelseries-rival-3-wireless",
+      "brand": "SteelSeries", "name": "Rival 3 Wireless", "kind": "Mouse", "connection": "2.4G receiver",
+      "match": { "ids": ["1038:1830"], "interface": 3 },
+      "battery": { "type": "output-input", "request": "00 AA 01", "timeoutMs": 500,
+        "percent": { "offset": 1 }, "charging": { "offset": 3, "chargingAbove": 0 } }
+    },
+    // ───────── HyperX headsets (untested) ─────────
+    {
+      "id": "hyperx-cloud-alpha-wireless",
+      "brand": "HyperX", "name": "Cloud Alpha Wireless", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["03F0:098D"] },
+      "battery": { "type": "output-input", "request": "21 BB 0B", "timeoutMs": 2000, "reply": { "prefix": "21 BB 0B" }, "percent": { "offset": 3 },
+        "chargeQuery": { "type": "output-input", "request": "21 BB 0C", "timeoutMs": 2000, "reply": { "prefix": "21 BB 0C" }, "charging": { "offset": 3, "charging": [1] } } }
+    },
+    {
+      // Reports battery voltage (mV, big-endian); curve from HeadsetControl's fit. Above 4107 mV only on the charger.
+      "id": "hyperx-cloud-flight",
+      "brand": "HyperX", "name": "Cloud Flight", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["0951:16C4", "0951:1723"] },
+      "battery": { "type": "output-input", "request": "21 FF 05", "timeoutMs": 2000,
+        "percent": { "offset": 3, "size": "be16", "approximate": true, "offline": [0],
+          "curve": [[3300,0],[3648,5],[3680,10],[3700,16],[3720,24],[3740,32],[3760,40],[3780,48],[3800,55],[3820,62],[3840,68],[3860,73],[3880,78],[3900,82],[3920,86],[3940,90],[3960,95],[3975,100]] },
+        "charging": { "offset": 3, "size": "be16", "chargingAbove": 4107 } }
+    },
+    {
+      "id": "hyperx-cloud-ii-wireless",
+      "brand": "HyperX", "name": "Cloud II Wireless", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["03F0:0696", "03F0:018B"], "interface": 0, "usagePage": "FF90", "usage": "0303" },
+      "battery": { "type": "output-input", "request": "06 FF BB 02", "reply": { "prefix": "06 FF BB 02" }, "percent": { "offset": 7 },
+        "chargeQuery": { "type": "output-input", "request": "06 FF BB 03", "reply": { "prefix": "06 FF BB 03" }, "charging": { "offset": 4, "charging": [1] } } }
+    },
+    {
+      "id": "hyperx-cloud-ii-wireless-kingston",
+      "brand": "HyperX", "name": "Cloud II Wireless", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["0951:1718"] },
+      "battery": { "type": "output-input", "request": "06 00 02 00 9A 00 00 68 4A 8E 0A 00 00 00 BB 02", "reply": { "prefix": "0B ?? BB 02" }, "percent": { "offset": 7 },
+        "chargeQuery": { "type": "output-input", "request": "06 00 02 00 9A 00 00 68 4A 8E 0A 00 00 00 BB 03", "reply": { "prefix": "0B ?? BB 03" }, "charging": { "offset": 4, "charging": [1] } } }
+    },
+    {
+      "id": "hyperx-cloud-iii-s-wireless",
+      "brand": "HyperX", "name": "Cloud III S Wireless", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["03F0:02CC"], "interface": 3 },
+      "battery": { "type": "output-input", "request": "0C 02 03 01 00 06", "reply": { "prefix": "0C ?? ?? 01 ?? 06" }, "percent": { "offset": 6 },
+        "chargeQuery": { "type": "output-input", "request": "0C 02 03 01 00 48", "reply": { "prefix": "0C ?? ?? 01 ?? 48" }, "charging": { "offset": 6, "charging": [1] } } }
+    },
+    {
+      "id": "hyperx-cloud-alpha-2-wireless",
+      "brand": "HyperX", "name": "Cloud Alpha 2 Wireless", "kind": "Headset", "connection": "base station",
+      "match": { "ids": ["03F0:08BE"], "interface": 2, "usagePage": "FF13", "usage": "FF00" },
+      "battery": { "type": "output-input", "request": "50 02", "reply": { "prefix": "51 02" }, "percent": { "offset": 2 }, "charging": { "offset": 3, "charging": [1] } }
+    },
+    // ───────── Corsair Void family (untested) ─────────
+    {
+      // Void / Void Pro / Void Elite wireless (Linux hid-corsair-void): byte 2 = level (bit 7 = mic up),
+      // byte 3 = link (177 = connected), byte 4 = 1–3 on battery, 4 full, 5 charging, 0 unavailable.
+      // Newer Corsair headsets (HS80, Virtuoso, Void V2) are read by the Corsair provider.
+      "id": "corsair-void-wireless",
+      "brand": "Corsair", "name": "Corsair Void", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["1B1C:0A0C", "1B1C:0A2B", "1B1C:1B23", "1B1C:1B25", "1B1C:1B27", "1B1C:0A14", "1B1C:0A16", "1B1C:0A1A", "1B1C:0A51", "1B1C:0A55", "1B1C:0A75", "1B1C:0A38", "1B1C:0A4F"], "interface": 3, "usagePage": "FFC5", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "C9 64", "reply": { "prefix": "64" },
+        "percent": { "offset": 2, "mask": "7F" }, "offline": { "offset": 3, "except": [177] },
+        "charging": { "offset": 4, "charging": [5], "full": [4] } }
+    },
+    // ───────── Jabra (untested) ─────────
+    {
+      // Headset paired to a Jabra Link dongle: GNP battery request; byte 7 bit 0 = charging, byte 8 = level.
+      "id": "jabra-link-380",
+      "brand": "Jabra", "name": "Jabra headset", "kind": "Headset", "connection": "Jabra Link dongle",
+      "match": { "ids": ["0B0E:24C7", "0B0E:24C8", "0B0E:24C9", "0B0E:24CA"], "interface": 3, "usagePage": "FF00", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "05 04 00 00 46 12 02", "reply": { "prefix": "05 ?? ?? 00" },
+        "percent": { "offset": 8 }, "charging": { "offset": 7, "mask": "01", "charging": [1] } }
+    },
+    {
+      "id": "jabra-link-390",
+      "brand": "Jabra", "name": "Jabra headset", "kind": "Headset", "connection": "Jabra Link dongle",
+      "match": { "ids": ["0B0E:2E50", "0B0E:2E51", "0B0E:2E56", "0B0E:2E57"], "interface": 3, "usagePage": "FF00", "usage": "0005" },
+      "battery": { "type": "output-input", "request": "05 04 00 00 46 12 02", "reply": { "prefix": "05 ?? ?? 00" },
+        "percent": { "offset": 8 }, "charging": { "offset": 7, "mask": "01", "charging": [1] } }
+    },
+    {
+      "id": "jabra-evolve2-65-flex",
+      "brand": "Jabra", "name": "Jabra Evolve2 65 Flex", "kind": "Headset", "connection": "USB",
+      "match": { "ids": ["0B0E:2517", "0B0E:2518", "0B0E:2519"], "interface": 3, "usagePage": "FF00", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "05 08 00 00 46 12 02", "reply": { "prefix": "05 ?? ?? 00" },
+        "percent": { "offset": 8 }, "charging": { "offset": 7, "mask": "01", "charging": [1] } }
+    },
+    {
+      "id": "jabra-evolve3-75",
+      "brand": "Jabra", "name": "Jabra Evolve3 75", "kind": "Headset", "connection": "USB",
+      "match": { "ids": ["0B0E:2546", "0B0E:2547", "0B0E:2548"], "interface": 3, "usagePage": "FF00", "usage": "0005" },
+      "battery": { "type": "output-input", "request": "05 08 00 00 46 12 02", "reply": { "prefix": "05 ?? ?? 00" },
+        "percent": { "offset": 8 }, "charging": { "offset": 7, "mask": "01", "charging": [1] } }
+    },
+    // ───────── Sony (untested) ─────────
+    {
+      // PULSE 3D dongle: sends report B0 by itself; byte 3 = level (0x80 while charging), byte 4 bit 3 = headset linked.
+      "id": "sony-pulse-3d",
+      "brand": "Sony", "name": "PULSE 3D Wireless Headset", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["054C:0D5E"], "interface": 3, "usagePage": "FF01", "usage": "0020" },
+      "battery": { "type": "input", "timeoutMs": 1500, "reply": { "prefix": "B0" }, "percent": { "offset": 3 },
+        "offline": { "offset": 4, "mask": "08", "values": [0] } }
+    },
+    // ───────── Others (untested) ─────────
+    {
+      "id": "fifine-ht6",
+      "brand": "FIFINE", "name": "FIFINE HT6", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["3142:00C3"], "interface": 0, "usagePage": "FF90", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "55 65 01", "reply": { "prefix": "55 65" }, "percent": { "offset": 2 }, "charging": { "offset": 3, "charging": [3] } }
+    },
+    {
+      "id": "mchose-headset",
+      "brand": "MCHOSE", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["3837:6045", "291D:385D"], "interface": 0, "usagePage": "FF90", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "55 65 01", "reply": { "prefix": "55 65 ?? 02" }, "percent": { "offset": 2 } }
+    },
+    // ───────── Kisnt (tested) ─────────
+    {
+      // Kisnt keyboards (Sonix chip) on their 2.4G receiver. Protocol worked out from the keyboard's
+      // replies to the Kisnt driver: request 20 01, reply byte 4 = percent, byte 32 = sum of bytes 1..31.
+      // No charging flag in the reply (byte 3 stays 0 on the charging cable): charging is inferred from the level jump.
+      "id": "kisnt-receiver",
+      "brand": "Kisnt",
+      "name": "Kisnt keyboard",
+      "kind": "Keyboard",
+      "connection": "2.4G receiver",
+      "match": { "ids": ["05AC:024F", "0C45:FEFE", "0C45:8006"], "usagePage": "FF60", "usage": "61", "input": 33, "output": 33, "productContains": "2.4G" },
+      "nameFromInstalledApp": [ { "folder": "Kisnt KN104", "name": "Kisnt KN104" } ],
+      "battery": {
+        "type": "output-input",
+        "request": "00 20 01",
+        "checksum": { "type": "sum8", "from": 1, "to": 31, "at": 32 },
+        "reply": { "prefix": "20 01", "prefixAt": 1, "verifyChecksum": true },
+        "percent": { "offset": 4, "offline": [0] }
+      }
+    },
+    {
+      // Same keyboards plugged in by USB cable (when the cable carries data).
+      "id": "kisnt-usb",
+      "brand": "Kisnt",
+      "name": "Kisnt keyboard",
+      "kind": "Keyboard",
+      "connection": "USB",
+      "match": { "ids": ["05AC:024F", "0C45:FEFE", "0C45:8006"], "usagePage": "FF60", "usage": "61", "input": 33, "output": 33 },
+      "nameFromInstalledApp": [ { "folder": "Kisnt KN104", "name": "Kisnt KN104" } ],
+      "battery": {
+        "type": "output-input",
+        "request": "00 20 01",
+        "checksum": { "type": "sum8", "from": 1, "to": 31, "at": 32 },
+        "reply": { "prefix": "20 01", "prefixAt": 1, "verifyChecksum": true },
+        "percent": { "offset": 4, "offline": [0] }
+      }
+    }
+  ]
+}
