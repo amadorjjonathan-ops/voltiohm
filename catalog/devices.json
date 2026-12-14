@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2026121102,
+  "version": 2026121401,
   // Offsets are into the report as Windows returns it: byte 0 is always the report id (00 when the device
   // doesn't number its reports). Protocol facts below come from community documentation (HeadsetControl,
   // rivalcfg, the Linux kernel's hid-corsair-void) and are reimplemented here as data, not copied code.
@@ -188,6 +188,86 @@
       "match": { "ids": ["054C:0D5E"], "interface": 3, "usagePage": "FF01", "usage": "0020" },
       "battery": { "type": "input", "timeoutMs": 1500, "reply": { "prefix": "B0" }, "percent": { "offset": 3 },
         "offline": { "offset": 4, "mask": "08", "values": [0] } }
+    },
+    {
+      // INZONE dongles: framed request on report 02 (64 bytes), byte 13 = sum of bytes 6..12. Bytes 11-12 are a
+      // transaction id the app normally increments; a fixed 02 00 is used here and the reply must echo it.
+      // Reply: byte 13 ≠ 0 = charging, byte 14 = percent (FF = headset off). Facts from HeadsetControl.
+      "id": "sony-inzone-h5",
+      "brand": "Sony", "name": "INZONE H5", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["054C:0EBF"], "usagePage": "FF04", "usage": "0002" },
+      "battery": { "type": "output-input", "request": "02 0C 01 00 FC 08 96 C3 41 04 01 02 00",
+        "checksum": { "type": "sum8", "from": 6, "to": 12, "at": 13 },
+        "reply": { "prefix": "04 FF ?? 00 96 C3 ?? 04 ?? 02 00", "prefixAt": 2 },
+        "percent": { "offset": 14, "offline": [255] }, "charging": { "offset": 13, "chargingAbove": 0 } }
+    },
+    {
+      "id": "sony-inzone-h9-ii",
+      "brand": "Sony", "name": "INZONE H9 II", "kind": "Headset", "connection": "2.4G dongle",
+      "match": { "ids": ["054C:0FA8"], "interface": 5, "usagePage": "FF04", "usage": "0001" },
+      "battery": { "type": "output-input", "request": "02 0C 01 00 FC 08 96 C3 41 04 01 02 00",
+        "checksum": { "type": "sum8", "from": 6, "to": 12, "at": 13 },
+        "reply": { "prefix": "04 FF ?? 00 96 C3 ?? 04 ?? 02 00", "prefixAt": 2 },
+        "percent": { "offset": 14, "offline": [255] }, "charging": { "offset": 13, "chargingAbove": 0 } }
+    },
+    // ───────── Pulsar / Kysona / VXE mice (untested, app 0.9.3+) ─────────
+    // Interface 1, report 08, 17 bytes, sent over the control pipe. Battery request 08 04, byte 16 = 55 − sum of
+    // bytes 0..15. Reply 08 04: byte 6 = percent, byte 7 = on the cable (1), bytes 8-9 = millivolts.
+    // Facts from the Linux hid-pulsar / hid-kysona drivers.
+    {
+      "id": "pulsar-mouse-dongle",
+      "brand": "Pulsar", "kind": "Mouse", "connection": "2.4G dongle",
+      "match": { "ids": ["3554:F508", "3554:F509"], "interface": 1, "input": 17, "output": 17 },
+      "battery": { "type": "set-output", "request": "08 04", "timeoutMs": 500,
+        "checksum": { "type": "sub8", "base": "55", "from": 0, "to": 15, "at": 16 },
+        "reply": { "prefix": "08 04" },
+        "percent": { "offset": 6, "offline": [0] }, "charging": { "offset": 7, "charging": [1] } }
+    },
+    {
+      "id": "pulsar-mouse-wired",
+      "brand": "Pulsar", "kind": "Mouse", "connection": "USB",
+      "match": { "ids": ["3554:F507"], "interface": 1, "input": 17, "output": 17 },
+      "battery": { "type": "set-output", "request": "08 04", "timeoutMs": 500,
+        "checksum": { "type": "sub8", "base": "55", "from": 0, "to": 15, "at": 16 },
+        "reply": { "prefix": "08 04" },
+        "percent": { "offset": 6, "offline": [0] }, "charging": { "offset": 7, "charging": [1] } }
+    },
+    {
+      "id": "kysona-m600",
+      "brand": "Kysona", "name": "Kysona M600", "kind": "Mouse", "connection": "2.4G dongle",
+      "match": { "ids": ["3554:F57C"], "interface": 1, "input": 17, "output": 17 },
+      "battery": { "type": "set-output", "request": "08 04", "timeoutMs": 500,
+        "checksum": { "type": "sub8", "base": "55", "from": 0, "to": 15, "at": 16 },
+        "reply": { "prefix": "08 04" },
+        "percent": { "offset": 6, "offline": [0] }, "charging": { "offset": 7, "charging": [1] } }
+    },
+    {
+      "id": "kysona-m600-wired",
+      "brand": "Kysona", "name": "Kysona M600", "kind": "Mouse", "connection": "USB",
+      "match": { "ids": ["3554:F57D"], "interface": 1, "input": 17, "output": 17 },
+      "battery": { "type": "set-output", "request": "08 04", "timeoutMs": 500,
+        "checksum": { "type": "sub8", "base": "55", "from": 0, "to": 15, "at": 16 },
+        "reply": { "prefix": "08 04" },
+        "percent": { "offset": 6, "offline": [0] }, "charging": { "offset": 7, "charging": [1] } }
+    },
+    {
+      // R1 SE+ dongle (373B:1085) and Dragonfly R1 Pro dongle (3554:F58A).
+      "id": "vxe-mouse-dongle",
+      "brand": "VXE", "kind": "Mouse", "connection": "2.4G dongle",
+      "match": { "ids": ["373B:1085", "3554:F58A"], "interface": 1, "input": 17, "output": 17 },
+      "battery": { "type": "set-output", "request": "08 04", "timeoutMs": 500,
+        "checksum": { "type": "sub8", "base": "55", "from": 0, "to": 15, "at": 16 },
+        "reply": { "prefix": "08 04" },
+        "percent": { "offset": 6, "offline": [0] }, "charging": { "offset": 7, "charging": [1] } }
+    },
+    {
+      "id": "vxe-mouse-wired",
+      "brand": "VXE", "kind": "Mouse", "connection": "USB",
+      "match": { "ids": ["3554:F58F", "3554:F58C"], "interface": 1, "input": 17, "output": 17 },
+      "battery": { "type": "set-output", "request": "08 04", "timeoutMs": 500,
+        "checksum": { "type": "sub8", "base": "55", "from": 0, "to": 15, "at": 16 },
+        "reply": { "prefix": "08 04" },
+        "percent": { "offset": 6, "offline": [0] }, "charging": { "offset": 7, "charging": [1] } }
     },
     // ───────── Others (untested) ─────────
     {
